@@ -1,0 +1,85 @@
+[
+{
+    "model": "courses.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$600000$M1tguU2Z3ipRMJvwn1q48J$mXM12OTleM3kslf13H1j3/SN9ZBR8NycDe3sPiG9uiY=",
+        "last_login": "2026-04-10T12:01:44.866Z",
+        "is_superuser": true,
+        "username": "Ronnan",
+        "first_name": "",
+        "last_name": "",
+        "email": "ronandinar9@gmail.com",
+        "is_staff": true,
+        "is_active": true,
+        "date_joined": "2026-04-10T10:09:18.881Z",
+        "role": "student",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "courses.user",
+    "pk": 3,
+    "fields": {
+        "password": "pbkdf2_sha256$600000$LXgnanNqsmltvOlZ750Ijy$FJ1u03wXGxwCRK7fxDOuz0B6vavvrvi4aiZ14e7CEfc=",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "bejo",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2026-04-10T11:53:38.377Z",
+        "role": "instructor",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "courses.category",
+    "pk": 1,
+    "fields": {
+        "name": "user",
+        "parent": null
+    }
+},
+{
+    "model": "courses.category",
+    "pk": 2,
+    "fields": {
+        "name": "Programming",
+        "parent": null
+    }
+},
+{
+    "model": "courses.category",
+    "pk": 3,
+    "fields": {
+        "name": "Data Science",
+        "parent": null
+    }
+},
+{
+    "model": "courses.course",
+    "pk": 1,
+    "fields": {
+        "title": "tugas pss",
+        "description": "membuat tugas",
+        "instructor": 3,
+        "category": 2,
+        "created_at": "2026-04-10T11:54:32.019Z"
+    }
+},
+{
+    "model": "courses.lesson",
+    "pk": 1,
+    "fields": {
+        "course": 1,
+        "title": "buku paket",
+        "content": "tugas",
+        "order": 1
+    }
+}
+]

@@ -1,68 +1,78 @@
-# Simple LMS - Progress 1: Docker & Django Foundation
+# Simple LMS - Progress 2: Database Design & ORM Implementation
 
-Project ini adalah langkah awal pengembangan aplikasi Learning Management System (LMS) sederhana menggunakan framework Django, dengan infrastruktur yang dijalankan di atas Docker.
+Repository ini berisi pengerjaan Progress 2 untuk mata kuliah Pengembangan Sistem Siber (PSS). Fokus utama pada tahap ini adalah perancangan skema database menggunakan Django ORM, konfigurasi admin, dan implementasi optimasi query.
 
-## 🎯 Status Progress
-- [x] Dockerization (Dockerfile & docker-compose.yml)
-- [x] Service Web (Django), Database (PostgreSQL), dan Cache (Redis)
-- [x] Konfigurasi Database PostgreSQL
-- [x] Struktur Project sesuai Best Practice (Folder `config/`)
+## 🎯 Target Capaian
+
+### 1. Data Models & Relasi
+Telah diimplementasikan model-model berikut dengan relasi yang tepat:
+- **User**: Custom User Model menggunakan `AbstractUser` dengan field `role` (Admin, Instructor, Student).
+- **Category**: Menggunakan relasi *self-referencing* untuk mendukung hirarki kategori (Parent-Child).
+- **Course**: Terhubung dengan `Instructor` (User) dan `Category`.
+- **Lesson**: Implementasi ordering materi menggunakan field `order`.
+- **Enrollment**: Relasi Many-to-Many antara Student dan Course dengan `unique_together` constraint.
+- **Progress**: Tracking status penyelesaian lesson oleh student.
+
+### 2. Model Managers (Custom QuerySet)
+Untuk memenuhi kriteria optimasi, telah dibuat custom manager:
+- `Course.objects.for_listing()`: Menggunakan `select_related` untuk optimasi list view.
+- `Enrollment.objects.for_student_dashboard()`: Menggunakan `prefetch_related` untuk efisiensi pengambilan data progress.
+
+### 3. Django Admin Configuration
+- **Inlines**: Penambahan `Lesson` dapat dilakukan langsung di halaman edit `Course`.
+- **Filtering**: Tersedia filter berdasarkan `Category` dan `Instructor`.
+- **Search**: Pencarian berdasarkan judul course dan deskripsi.
 
 ---
 
-## 🛠️ Cara Menjalankan Project
+## 📊 Query Optimization Demo (Dokumentasi N+1)
 
-Ikuti langkah-langkah berikut untuk menjalankan environment development:
+Masalah **N+1 Query** terjadi ketika aplikasi melakukan query berulang ke database untuk mengambil data relasi di dalam loop. Kami menyelesaikan masalah ini menggunakan `select_related` (SQL JOIN).
 
-1. **Clone Repository**
+### Hasil Perbandingan (Berdasarkan `query_test.py`):
+| Metode | Jumlah Query | Penjelasan |
+| :--- | :--- | :--- |
+| **Tanpa Optimasi** | **1 + N** | 1 query untuk list course + N query tambahan untuk setiap instructor. |
+| **Optimasi (select_related)** | **1** | Hanya 1 query SQL JOIN untuk mengambil semua data sekaligus. |
+
+---
+
+## 🚀 Cara Menjalankan Project
+
+1. **Clone & Build Container**:
    ```bash
-   git clone <url-repository-kamu>
-   cd simple-lms
+   docker-compose up -d
 
-2. Persiapkan Environment Variables
-
-    Salin file .env.example menjadi .env dan sesuaikan konfigurasinya jika diperlukan.
-
-    ```bash
-    cp .env.example .env
-
-3. Build dan Jalankan Container
-
-    Gunakan Docker Compose untuk membangun image dan menjalankan semua services:
-
-    ```bash
-    docker-compose up -d --build
-
-4. alankan Migrasi Database
-
-    Lakukan migrasi untuk membuat tabel-tabel sistem di PostgreSQL:
-
+2. **Migrasi Database**:
     ```bash
     docker-compose exec app python manage.py migrate
 
-5. Akses Aplikasi
+3. **Load Data Fixtures (Initial Data)**:
+    ```bash
+    docker-compose exec app python manage.py loaddata initial_data.json
 
-    Buka browser dan akses alamat berikut:
-
-    Django App: http://localhost:8000
-
-⚙️ Environment Variables Explanation
-
-    Project ini menggunakan file .env untuk mengelola konfigurasi sensitif. Berikut penjelasannya:
-
-    | Variable | Deskripsi | Contoh Nilai |
-    | :--- | :--- | :--- |
-    | `DEBUG` | Mengaktifkan mode development (True/False) | `True` |
-    | `DATABASE_URL` | Koneksi database PostgreSQL | `postgres://postgres:postgres@database:5432/lms_db` |
-    | `REDIS_URL` | Koneksi caching menggunakan Redis | `redis://redis:6379/0` |
+4. **Menjalankan Test Optimasi**:
+    ```bash
+    docker-compose exec app python query_test.py
 
 
+## 📸 Dokumentasi Implementasi
 
 
-📸 Screenshots
+![](Screenshot%202026-04-10%20203914.png)
 
-![](Screenshot%202026-04-10%20160400.png)
+![](Screenshot%202026-04-10%20185832.png)
+![](Screenshot%202026-04-10%20185846.png)
 
-Django Welcome Page
 
-Berikut adalah tampilan halaman selamat datang Django yang menandakan aplikasi berjalan sukses dan terhubung ke database.
+![](Screenshot%202026-04-10%20191631.png)
+![](Screenshot%202026-04-10%20191744.png)
+
+![](Screenshot%202026-04-10%20191545.png)
+
+![](Screenshot%202026-04-10%20203637.png)
+![](Screenshot%202026-04-10%20203648.png)
+![](Screenshot%202026-04-10%20203656.png)
+
+
+
