@@ -1,78 +1,81 @@
-# Simple LMS - Progress 2: Database Design & ORM Implementation
-
-Repository ini berisi pengerjaan Progress 2 untuk mata kuliah Pengembangan Sistem Siber (PSS). Fokus utama pada tahap ini adalah perancangan skema database menggunakan Django ORM, konfigurasi admin, dan implementasi optimasi query.
-
-## 🎯 Target Capaian
-
-### 1. Data Models & Relasi
-Telah diimplementasikan model-model berikut dengan relasi yang tepat:
-- **User**: Custom User Model menggunakan `AbstractUser` dengan field `role` (Admin, Instructor, Student).
-- **Category**: Menggunakan relasi *self-referencing* untuk mendukung hirarki kategori (Parent-Child).
-- **Course**: Terhubung dengan `Instructor` (User) dan `Category`.
-- **Lesson**: Implementasi ordering materi menggunakan field `order`.
-- **Enrollment**: Relasi Many-to-Many antara Student dan Course dengan `unique_together` constraint.
-- **Progress**: Tracking status penyelesaian lesson oleh student.
-
-### 2. Model Managers (Custom QuerySet)
-Untuk memenuhi kriteria optimasi, telah dibuat custom manager:
-- `Course.objects.for_listing()`: Menggunakan `select_related` untuk optimasi list view.
-- `Enrollment.objects.for_student_dashboard()`: Menggunakan `prefetch_related` untuk efisiensi pengambilan data progress.
-
-### 3. Django Admin Configuration
-- **Inlines**: Penambahan `Lesson` dapat dilakukan langsung di halaman edit `Course`.
-- **Filtering**: Tersedia filter berdasarkan `Category` dan `Instructor`.
-- **Search**: Pencarian berdasarkan judul course dan deskripsi.
-
----
-
-## 📊 Query Optimization Demo (Dokumentasi N+1)
-
-Masalah **N+1 Query** terjadi ketika aplikasi melakukan query berulang ke database untuk mengambil data relasi di dalam loop. Kami menyelesaikan masalah ini menggunakan `select_related` (SQL JOIN).
-
-### Hasil Perbandingan (Berdasarkan `query_test.py`):
-| Metode | Jumlah Query | Penjelasan |
-| :--- | :--- | :--- |
-| **Tanpa Optimasi** | **1 + N** | 1 query untuk list course + N query tambahan untuk setiap instructor. |
-| **Optimasi (select_related)** | **1** | Hanya 1 query SQL JOIN untuk mengambil semua data sekaligus. |
-
----
-
-## 🚀 Cara Menjalankan Project
-
-1. **Clone & Build Container**:
-   ```bash
-   docker-compose up -d
-
-2. **Migrasi Database**:
-    ```bash
-    docker-compose exec app python manage.py migrate
-
-3. **Load Data Fixtures (Initial Data)**:
-    ```bash
-    docker-compose exec app python manage.py loaddata initial_data.json
-
-4. **Menjalankan Test Optimasi**:
-    ```bash
-    docker-compose exec app python query_test.py
+📄 Laporan Progress 3: Implementasi REST API & Keamanan
 
 
-## 📸 Dokumentasi Implementasi
+1. Kelengkapan API Endpoints (30%)
 
+    Aplikasi telah mengimplementasikan seluruh endpoint utama yang diminta menggunakan Django Ninja:
 
-![](Screenshot%202026-04-10%20203914.png)
+    Auth: Register, Login (Token Pair), Refresh Token, dan Get Me.
 
-![](Screenshot%202026-04-10%20185832.png)
-![](Screenshot%202026-04-10%20185846.png)
+    Courses: List Courses (Public) dan Create Course (Protected).
 
-
-![](Screenshot%202026-04-10%20191631.png)
-![](Screenshot%202026-04-10%20191744.png)
-
-![](Screenshot%202026-04-10%20191545.png)
-
-![](Screenshot%202026-04-10%20203637.png)
-![](Screenshot%202026-04-10%20203648.png)
-![](Screenshot%202026-04-10%20203656.png)
+    Token: Endpoint manajemen JWT otomatis dari ninja-jwt.
 
 
 
+2. JWT Authentication Working (20%)
+
+    Sistem keamanan menggunakan standar JWT (JSON Web Token).
+
+    Login: User mengirim kredensial ke /api/token/pair dan mendapatkan access serta refresh token.
+
+    Otorisasi: Setiap request ke endpoint terproteksi wajib menyertakan Header:
+    Authorization: Bearer <token_access>.
+
+
+
+3. RBAC Implementation (15%)
+
+    Role-Based Access Control diimplementasikan untuk membedakan hak akses antar user:
+
+    Logic: Pengecekan dilakukan pada fungsi di api.py dengan memvalidasi atribut role pada objek user yang  terautentikasi.
+
+    Contoh: Hanya user dengan role: "instructor" yang dapat mengeksekusi fungsi create_course. Jika student mencoba akses, sistem mengembalikan status 403 Forbidden.
+
+
+
+4. Schema Validation (15%)
+
+    Validasi data menggunakan Pydantic Schemas di file courses/schemas.py.
+
+    Menjamin tipe data yang masuk (Input) dan keluar (Output) sesuai standar.
+
+    Mencegah SQL Injection dan data kotor masuk ke database melalui validasi tipe data otomatis (string, integer, email, dll).
+
+
+
+5. API Documentation - Swagger (10%)
+
+    Dokumentasi interaktif dapat diakses secara real-time saat server berjalan:
+
+    URL: http://localhost:8000/api/docs
+
+    Fitur: Uji coba endpoint langsung, melihat skema data, dan simulasi autentikasi (tombol Authorize).
+
+
+
+6. Postman Collection (10%)
+
+    Telah dibuat koleksi request untuk mempermudah pengujian manual di luar browser.
+
+    File: [postman](<Simple LMS - Ronnan.postman_collection.json>)
+
+
+
+📸 Screenshots :
+
+Swagger UI Utama: 
+![swegger](Screenshot%202026-04-11%20163736.png)
+
+Auth Me Success: 
+![auth me](Screenshot%202026-04-11%20163956.png)
+
+Schemas Section: 
+![schemas](Screenshot%202026-04-11%20163813.png)
+
+Postman Activity:
+![alt text](<Screenshot%202026-04-11%20170551.png>) 
+
+![alt text](<Screenshot%202026-04-11%20170544.png>) 
+
+![alt text](<Screenshot%202026-04-11%20170558.png>)
