@@ -5,3 +5,7 @@ dj-database-url
 django-ninja
 django-ninja-extra
 django-ninja-jwt
+django-redis>=5.4.0
+celery==5.3.6
+flower==2.0.1
+pymongo==4.6.1
